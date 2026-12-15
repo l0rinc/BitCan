@@ -36,7 +36,7 @@
             z-index: 10;
             display: flex;
             align-items: center;
-            justify-content: space-between;
+            gap: 0.65rem;
             padding: 0.75rem 0;
             background: #faf9f6;
             border-bottom: var(--light-grey-border);
@@ -45,6 +45,16 @@
         .logo {
             display: block;
             width: clamp(5rem, 25vw, 8rem);
+        }
+
+        #animationContainer {
+            display: flex;
+            width: 2rem;
+            margin-left: auto;
+        }
+
+        #animationContainer svg {
+            width: 100%;
         }
 
         .intro {
@@ -374,19 +384,6 @@
             box-shadow: var(--box-shadow);
         }
 
-        .list-heading {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 1em;
-            margin-bottom: 1em;
-        }
-
-        #animationContainer {
-            width: 2.25em;
-            flex: none;
-        }
-
         .toc-item {
             display: inline-block;
             margin: 0 0.3em 0.9em;
@@ -417,7 +414,7 @@
                 background: none;
             }
 
-            header, .player, .intro small, .intro button, #animationContainer, #toc_container, .toc-item {
+            header, .player, .intro small, .intro button, #toc_container, .toc-item {
                 display: none;
             }
 
@@ -433,6 +430,7 @@
 <body>
 <header>
     <a href="https://github.com/l0rinc/BitCan"><img src="Logo.svg" alt="BitCan" class="logo"></a>
+    <div id="animationContainer" aria-hidden="true"></div>
     <fieldset class="format-switcher">
         <legend>Glyph format</legend>
         <label>
@@ -556,10 +554,7 @@
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
-        <div class="list-heading">
-            <h2 id="word_list" tabindex="-1">BIP39 word list</h2>
-            <div id="animationContainer" aria-hidden="true"></div>
-        </div>
+        <h2 id="word_list" tabindex="-1">BIP39 word list</h2>
         <div id="toc_container"></div>
         <div id="words_container"></div>
     </section>
