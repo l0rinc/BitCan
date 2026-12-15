@@ -13,7 +13,7 @@
         }
 
         html {
-            scroll-padding-top: 5.5rem;
+            scroll-padding-top: 7.5rem;
         }
 
         body {
@@ -31,15 +31,29 @@
         }
 
         header {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            align-items: center;
+            gap: clamp(1rem, 2vw, 2rem);
+        }
+
+        .tools {
+            display: contents;
+        }
+
+        header, .tools {
             position: sticky;
             top: 0;
             z-index: 10;
-            display: flex;
-            align-items: center;
-            gap: 0.65rem;
             padding: 0.75rem 0;
             background: #faf9f6;
             border-bottom: var(--light-grey-border);
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
         }
 
         .logo {
@@ -50,7 +64,6 @@
         #animationContainer {
             display: flex;
             width: 2rem;
-            margin-left: auto;
         }
 
         #animationContainer svg {
@@ -58,16 +71,16 @@
         }
 
         .intro {
-            display: grid;
-            grid-template-columns: 2fr 3fr;
+            grid-area: 1 / 2;
+            display: flex;
             align-items: center;
-            gap: clamp(1.5rem, 4vw, 4rem);
-            margin: 2.5rem 0;
+            gap: 1rem;
+            justify-content: space-between;
         }
 
         h1 {
             margin: 0;
-            font-size: clamp(2rem, 4.1vw, 3.4rem);
+            font-size: clamp(1.25rem, 2.1vw, 1.65rem);
             line-height: 1.04;
             letter-spacing: -0.04em;
             text-wrap: balance;
@@ -78,11 +91,19 @@
         }
 
         .intro p {
+            margin: 0.3rem 0 0;
+            font-size: 0.9rem;
+            line-height: 1.4;
             color: #56524b;
         }
 
-        .intro button {
-            font: inherit;
+        #show_words {
+            flex: none;
+            font-size: 0.9rem;
+        }
+
+        #show_words, .player button {
+            font-family: inherit;
             font-weight: 600;
             padding: 0.7em 1em;
             border: none;
@@ -92,7 +113,12 @@
             color: white;
         }
 
-        .intro small {
+        .demo {
+            max-width: 52rem;
+            margin: 1.5rem auto 2rem;
+        }
+
+        .demo small {
             display: flex;
             flex-wrap: wrap;
             gap: 0.4em 1em;
@@ -275,18 +301,45 @@
             }
         }
 
+        @media screen and (max-width: 62rem) {
+            html {
+                scroll-padding-top: 5.5rem;
+            }
+
+            header {
+                display: contents;
+            }
+
+            .tools {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .intro {
+                margin-top: 1.25rem;
+            }
+        }
+
         @media (max-width: 48rem) {
-            .intro, .setups {
+            .setups {
                 grid-template-columns: 1fr;
                 gap: 1.5rem;
             }
 
-            .intro {
-                margin: 1.5rem 0;
-            }
-
             .format-option {
                 padding: 0.45em;
+            }
+        }
+
+        @media (max-width: 36rem) {
+            .intro {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            h1 {
+                font-size: 1.65rem;
             }
         }
 
@@ -407,11 +460,16 @@
         }
 
         @media print {
+            header {
+                display: block;
+                position: static;
+            }
+
             body {
                 background: none;
             }
 
-            header, .player, .intro small, .intro button, #toc_container, .toc-item {
+            .tools, .demo, #show_words, #toc_container, .toc-item {
                 display: none;
             }
 
@@ -426,41 +484,45 @@
 </head>
 <body>
 <header>
-    <a href="https://github.com/l0rinc/BitCan"><img src="Logo.svg" alt="BitCan" class="logo"></a>
-    <div id="animationContainer" aria-hidden="true"></div>
-    <fieldset class="format-switcher">
-        <legend>Glyph format</legend>
-        <label>
-            <input type="radio" name="glyphFormat" value="stack" checked>
-            <span class="format-option"><svg class="format-glyph" data-format="stack" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Stack</span>
-        </label>
-        <label>
-            <input type="radio" name="glyphFormat" value="fold">
-            <span class="format-option"><svg class="format-glyph" data-format="fold" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Fold</span>
-        </label>
-    </fieldset>
+    <div class="tools">
+        <div class="brand">
+            <div id="animationContainer" aria-hidden="true"></div>
+            <a href="https://github.com/l0rinc/BitCan"><img src="Logo.svg" alt="BitCan" class="logo"></a>
+        </div>
+        <fieldset class="format-switcher">
+            <legend>Glyph format</legend>
+            <label>
+                <input type="radio" name="glyphFormat" value="stack" checked>
+                <span class="format-option"><svg class="format-glyph" data-format="stack" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Stack</span>
+            </label>
+            <label>
+                <input type="radio" name="glyphFormat" value="fold">
+                <span class="format-option"><svg class="format-glyph" data-format="fold" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Fold</span>
+            </label>
+        </fieldset>
+    </div>
+    <div class="intro">
+        <div>
+            <h1>DIY Bitcoin seed storage</h1>
+            <p>Turn each word in a <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP39</a> seed phrase into a glyph you can stamp on aluminum or engrave on steel.</p>
+        </div>
+        <button type="button" id="show_words">Browse the word list ↓</button>
+    </div>
 </header>
 <main>
     <article>
-        <div class="intro">
-            <div>
-                <h1>DIY Bitcoin seed storage</h1>
-                <p>Turn each word in a <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP39</a> seed phrase into a glyph you can stamp on aluminum or engrave on steel.</p>
-                <button type="button" id="show_words">Browse the word list ↓</button>
+        <div class="demo">
+            <div class="player">
+                <video controls playsinline preload="none" width="1280" height="720"
+                       poster="video/bitcan-poster.jpg" src="video/bitcan-flyover.mp4"
+                       aria-label="Decoding 12 example Stack glyphs on a dog tag"></video>
+                <button type="button" id="play_demo" aria-label="Play short demo" hidden><span>▶ Play short demo</span></button>
             </div>
-            <div>
-                <div class="player">
-                    <video controls playsinline preload="none" width="1280" height="720"
-                           poster="video/bitcan-poster.jpg" src="video/bitcan-flyover.mp4"
-                           aria-label="Decoding 12 example Stack glyphs on a dog tag"></video>
-                    <button type="button" id="play_demo" aria-label="Play short demo" hidden><span>▶ Play short demo</span></button>
-                </div>
-                <small>
-                    <span>Stack format · Example words only</span>
-                    <a href="https://app.suno.ai/song/ba7932e8-4158-44a6-8ee1-2e09f210f178" target="_blank">Soundtrack</a>
-                    <a href="video/bitcan-flyover.mp4" download>Download video</a>
-                </small>
-            </div>
+            <small>
+                <span>Stack format · Example words only</span>
+                <a href="https://app.suno.ai/song/ba7932e8-4158-44a6-8ee1-2e09f210f178" target="_blank">Soundtrack</a>
+                <a href="video/bitcan-flyover.mp4" download>Download video</a>
+            </small>
         </div>
         <div class="setups">
             <details open>
