@@ -3,42 +3,144 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <link rel="icon" type="image/x-icon" href="favicon.png">
+    <link rel="icon" type="image/png" href="favicon.png">
     <title>BitCan: DIY Bitcoin Seed Storage</title>
     <style>
         :root {
-            --background-gradient: radial-gradient(circle, white 0%, rgb(190, 190, 190) 100%);
-            --box-shadow: 0 0.3em 0.4em rgba(0, 0, 0, 0.1);
-            --light-grey-border: 0.1em solid #ccc;
+            --box-shadow: 0 2px 6px #34230d0a;
+            --light-grey-border: 1px solid #dedcd6;
             --font-family-monospace: 'Courier New', monospace;
         }
 
-        a:visited {
-            color: #E0653B;
+        html {
+            scroll-padding-top: 5.5rem;
         }
 
         body {
-            font-family: Arial, sans-serif;
-            padding: 0.2em;
-            background: var(--background-gradient);
-            max-width: 60em;
-            margin: 0.3em auto;
+            font-family: system-ui, sans-serif;
+            background: #faf9f6;
+            color: #22211e;
+            max-width: 70rem;
+            margin: auto;
+            padding: 0 clamp(1rem, 4vw, 3rem) 3rem;
         }
 
-        h1 {
-            margin: 1em 0;
-            font-size: 1.5em;
-            text-align: center;
+        a {
+            color: #a5350e;
+            text-underline-offset: 0.18em;
+        }
+
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            background: #faf9f6;
+            border-bottom: var(--light-grey-border);
         }
 
         .logo {
-            vertical-align: bottom;
-            height: 1.5em;
-            margin-bottom: 0.07em;
+            display: block;
+            width: clamp(5rem, 25vw, 8rem);
+        }
+
+        .intro {
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            align-items: center;
+            gap: clamp(1.5rem, 4vw, 4rem);
+            margin: 2.5rem 0;
+        }
+
+        h1 {
+            margin: 0;
+            font-size: clamp(2rem, 4.1vw, 3.4rem);
+            line-height: 1.04;
+            letter-spacing: -0.04em;
+            text-wrap: balance;
+        }
+
+        p, li {
+            line-height: 1.55;
+        }
+
+        .intro p {
+            color: #56524b;
+        }
+
+        .intro button {
+            font: inherit;
+            font-weight: 600;
+            padding: 0.7em 1em;
+            border: none;
+            border-radius: 0.5em;
+            cursor: pointer;
+            background: #22211e;
+            color: white;
+        }
+
+        .intro small {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4em 1em;
+            margin-top: 0.6em;
+            color: #56524b;
+        }
+
+        .player {
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.9rem;
+            background: #090a0d;
+        }
+
+        video {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .player button {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            padding: 0;
+            background: transparent;
+        }
+
+        .player button:focus-visible {
+            outline: 3px solid #ffad53;
+            outline-offset: -4px;
+        }
+
+        .player span {
+            position: absolute;
+            left: 4%;
+            bottom: 6%;
+            display: flex;
+            align-items: center;
+            gap: 0.6em;
+            padding: 0.75em 1em;
+            background: #ffb14d;
+            color: #19150f;
+            border-radius: 2em;
+            font-size: clamp(0.8rem, 1.3vw, 1rem);
+        }
+
+        .player button:hover span {
+            background: #ffca83;
         }
 
         summary {
             cursor: pointer;
+            font-weight: 650;
+        }
+
+        summary::marker {
+            color: #bc4015;
         }
 
         .clickable {
@@ -46,10 +148,6 @@
         }
 
         .format-switcher {
-            position: fixed;
-            right: 1em;
-            bottom: 1em;
-            z-index: 10;
             display: flex;
             gap: 0.2em;
             margin: 0;
@@ -111,38 +209,78 @@
             flex-direction: column;
             align-items: center;
             justify-content: space-between;
-            background: linear-gradient(145deg, #ffffff, #e6e6e6);
+            background: white;
             box-shadow: var(--box-shadow);
             border: var(--light-grey-border);
             border-radius: 0.5em;
         }
 
-        .word-box.smaller {
-            float: left;
-            margin-right: 0.5em;
+        .setups {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 1rem;
+            align-items: start;
+        }
+
+        .setups details {
+            min-width: 0;
+        }
+
+        .setups summary {
+            font-size: 1.2rem;
         }
 
         .centered-images {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: 1em;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1rem 0.8rem;
+            margin-top: 1rem;
+        }
+
+        @media (min-width: 48.01rem) {
+            #basic_setup + .centered-images {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+            }
         }
 
         .centered-images a {
             position: relative;
-            display: block;
-            line-height: 0;
+            color: inherit;
+            font-size: 0.9rem;
+            text-decoration: none;
+        }
+
+        .centered-images a:hover {
+            text-decoration: underline;
         }
 
         .centered-images img {
-            max-width: 15em;
-            max-height: 15em;
-            width: auto;
+            display: block;
+            width: 100%;
             height: auto;
-            box-shadow: var(--box-shadow);
-            cursor: pointer;
+            border-radius: 0.6rem;
+            margin-bottom: 0.45rem;
+        }
+
+        @media (min-width: 48.01rem) and (max-width: 62rem) {
+            .setups summary {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 48rem) {
+            .intro, .setups {
+                grid-template-columns: 1fr;
+                gap: 1.5rem;
+            }
+
+            .intro {
+                margin: 1.5rem 0;
+            }
+
+            .format-option {
+                padding: 0.45em;
+            }
         }
 
         .format-overlay {
@@ -181,6 +319,7 @@
         }
 
         .section {
+            background: white;
             border: var(--light-grey-border);
             padding: 1em;
             margin-top: 1em;
@@ -207,6 +346,8 @@
         }
 
         .template-svg {
+            max-width: 100%;
+            height: auto;
             margin-top: 1em;
             cursor: pointer;
             box-shadow: var(--box-shadow);
@@ -233,18 +374,25 @@
             box-shadow: var(--box-shadow);
         }
 
-        .section-header::after {
-            display: inline-block;
-            vertical-align: middle;
-            background: white;
-            position: relative;
+        .list-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1em;
+            margin-bottom: 1em;
+        }
+
+        #animationContainer {
+            width: 2.25em;
+            flex: none;
         }
 
         .toc-item {
             display: inline-block;
             margin: 0 0.3em 0.9em;
             padding: 0.3em;
-            width: 1.5em;
+            min-width: 2.6em;
+            min-height: 2.6em;
             border: var(--light-grey-border);
             border-radius: 0.3em;
             background-color: #f8f8f8;
@@ -269,7 +417,7 @@
                 background: none;
             }
 
-            #toc_container, .toc-item, .format-switcher {
+            header, .player, .intro small, .intro button, #animationContainer, #toc_container, .toc-item {
                 display: none;
             }
 
@@ -283,45 +431,73 @@
     </style>
 </head>
 <body>
-<fieldset class="format-switcher">
-    <legend>Glyph format</legend>
-    <label>
-        <input type="radio" name="glyphFormat" value="stack" checked>
-        <span class="format-option"><svg class="format-glyph" data-format="stack" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Stack</span>
-    </label>
-    <label>
-        <input type="radio" name="glyphFormat" value="fold">
-        <span class="format-option"><svg class="format-glyph" data-format="fold" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Fold</span>
-    </label>
-</fieldset>
-<div>
+<header>
+    <a href="https://github.com/l0rinc/BitCan"><img src="Logo.svg" alt="BitCan" class="logo"></a>
+    <fieldset class="format-switcher">
+        <legend>Glyph format</legend>
+        <label>
+            <input type="radio" name="glyphFormat" value="stack" checked>
+            <span class="format-option"><svg class="format-glyph" data-format="stack" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Stack</span>
+        </label>
+        <label>
+            <input type="radio" name="glyphFormat" value="fold">
+            <span class="format-option"><svg class="format-glyph" data-format="fold" viewBox="-8 -8 66 116" aria-hidden="true"></svg>Fold</span>
+        </label>
+    </fieldset>
+</header>
+<main>
     <article>
-        <h1><a href="https://app.suno.ai/song/ba7932e8-4158-44a6-8ee1-2e09f210f178" target="_blank"><img src="Logo.svg" alt="" class="logo"></a> DIY Bitcoin Seed Storage</h1>
-        <div class="article-animation-container">
-            <div class="word-box smaller" id="animationContainer"></div>
+        <div class="intro">
+            <div>
+                <h1>DIY Bitcoin seed storage</h1>
+                <p>Turn each word in a <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki">BIP39</a> seed phrase into a glyph you can stamp on aluminum or engrave on steel.</p>
+                <button type="button" id="show_words">Browse the word list ↓</button>
+            </div>
+            <div>
+                <div class="player">
+                    <video controls playsinline preload="none" width="1280" height="720"
+                           poster="video/bitcan-poster.jpg" src="video/bitcan-flyover.mp4"
+                           aria-label="Decoding 12 example Stack glyphs on a dog tag"></video>
+                    <button type="button" id="play_demo" hidden><span>▶ Play demo · 0:42</span></button>
+                </div>
+                <small>
+                    <span>Stack format · Example words only</span>
+                    <a href="https://app.suno.ai/song/ba7932e8-4158-44a6-8ee1-2e09f210f178" target="_blank">Soundtrack</a>
+                    <a href="video/bitcan-flyover.mp4" download>Download video</a>
+                </small>
+            </div>
         </div>
-        <p><a href="https://github.com/l0rinc/BitCan">BitCan</a> provides a cost-effective DIY solution for securing Bitcoin mnemonic seed phrases, striking a balance between fragile paper wallets and <a href="https://jlopp.github.io/metal-bitcoin-storage-reviews" target="_blank">heavy-duty metal
-            plates</a>.</p>
-        <p>Each binary-encoded glyph corresponds to a word from the <a href="https://github.com/bitcoin/bips/blob/master/bip-0039.mediawiki" target="_blank">BIP39 word list</a>, so seed words can be stamped discreetly onto common materials.</p>
-        <p>The design helps keep the medium from being easily deciphered by unintended observers, such as cleaning staff or intruders.</p>
-        <details class="section" open>
-            <summary id="basic_setup">Basic Setup</summary>
-            <div class="centered-images">
-                <a href="img/pic_1.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_1.jpg" alt="Seed storage preparation from a repurposed aluminum can."/></a>
-                <a href="img/pic_2.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_2.jpg" alt="Encoding the existing seed phrase into glyphs using the provided chart."/></a>
-                <a href="img/pic_3.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_3.jpg" alt="Removing the sticker from the can."/></a>
-                <a href="img/pic_4.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_4.jpg" alt="The completed seed plate with engraved glyphs."/></a>
-            </div>
-        </details>
-        <details class="section" open>
-            <summary id="durable_setup">Durable Setup</summary>
-            <p>To enhance fire resistance, you can also engrave the symbols onto stainless steel dog tags:</p>
-            <div class="centered-images">
-                <a href="img/pic_5.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_5.jpg" alt="Engraving 12/24 symbols on a small dog tag."/></a>
-                <a href="img/pic_6.jpg" target="_blank" data-glyph-format="stack"><img src="img/pic_6.jpg" alt="The finished setup."/></a>
-            </div>
-            <p>As a bonus, dog tags resemble personal keepsakes, which may deter accidental disposal while reducing the likelihood of deliberate theft.</p>
-        </details>
+        <div class="setups">
+            <details open>
+                <summary id="basic_setup">Basic · Aluminum can</summary>
+                <div class="centered-images">
+                    <a href="img/pic_1.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed">Cut the can
+                    </a>
+                    <a href="img/pic_2.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template">Stamp the glyphs
+                    </a>
+                    <a href="img/pic_3.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet">Peel off the template
+                    </a>
+                    <a href="img/pic_4.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum">Check the plate
+                    </a>
+                </div>
+            </details>
+            <details open>
+                <summary id="durable_setup">Durable · Steel tag</summary>
+                <div class="centered-images">
+                    <a href="img/pic_5.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag">Engrave the tag
+                    </a>
+                    <a href="img/pic_6.jpg" target="_blank" data-glyph-format="stack">
+                        <img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag">Check the glyphs
+                    </a>
+                </div>
+            </details>
+        </div>
+        <p>Use the word list below for exact glyphs. The photos and video are illustrations. Anyone with the matching table can read the words, so keep your backup private.</p>
         <details class="section">
             <summary id="encoding">Encoding Instructions</summary>
             <details class="section" open="open">
@@ -349,6 +525,7 @@
             </details>
             <details class="section">
                 <summary id="encoding_details">Details</summary>
+                <p>Compare aluminum and steel with <a href="https://jlopp.github.io/metal-bitcoin-storage-reviews" target="_blank">metal backup stress tests</a> before choosing your material.</p>
                 <ol>
                     <li>Generate your mnemonic seed phrase securely using a trusted, offline hardware wallet in a private location.</li>
                     <li>Flatten an aluminum can into a sheet (or use a thin stainless steel dog tag), then attach the printed template to the metal surface.</li>
@@ -378,11 +555,15 @@
             <pre class="command-block">curl -s https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | xxd -r -p | strings | grep bitcan | python</pre>
         </details>
     </article>
-</div>
-<div class="section">
-    <div id="toc_container"></div>
-    <div id="words_container"></div>
-</div>
+    <section class="section" aria-labelledby="word_list">
+        <div class="list-heading">
+            <h2 id="word_list" tabindex="-1">BIP39 word list</h2>
+            <div id="animationContainer" aria-hidden="true"></div>
+        </div>
+        <div id="toc_container"></div>
+        <div id="words_container"></div>
+    </section>
+</main>
 
 <script>
     const BIP39_WORDLIST_URL = 'https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt';
@@ -424,7 +605,6 @@
     ];
     const glyphFormats = {stack: stackLines, fold: foldLines};
     const binaryLength = stackLines.length;
-    const animationCycle = binaryLength * 2;
 
     function formatFromHash() {
         const format = location.hash.slice(1).toLowerCase();
@@ -433,10 +613,32 @@
 
     let activeFormat = formatFromHash();
     document.querySelector(`input[name="glyphFormat"][value="${activeFormat}"]`).checked = true;
-    let currentIndex = 0;
+    const video = document.querySelector('video');
+    const playButton = document.getElementById('play_demo');
+    playButton.hidden = false;
+    video.controls = false;
+    playButton.addEventListener('click', () => {
+        playButton.hidden = true;
+        video.controls = true;
+        video.focus();
+        video.play().catch(() => {
+            playButton.hidden = false;
+            video.controls = false;
+            playButton.focus();
+        });
+    });
+
+    document.getElementById('show_words').addEventListener('click', () => {
+        const heading = document.getElementById('word_list');
+        heading.focus({preventScroll: true});
+        heading.scrollIntoView();
+    });
+
+    const animationCycle = binaryLength * 2;
+    let currentIndex = 8;
 
     function drawCurrent() {
-        const animationContainer = document.getElementById('animationContainer')
+        const animationContainer = document.getElementById('animationContainer');
         animationContainer.innerHTML = '';
 
         const index = (1 << (binaryLength - Math.abs((currentIndex % animationCycle) - binaryLength))) >> 1;
@@ -446,7 +648,9 @@
     }
 
     drawCurrent();
-    setInterval(() => drawCurrent(), 500);
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        setInterval(drawCurrent, 500);
+    }
 
     function asBinary(num) {
         return num.toString(2).padStart(binaryLength, '0');
@@ -760,7 +964,6 @@
     function selectFormat(format) {
         activeFormat = format;
         document.querySelector(`input[name="glyphFormat"][value="${format}"]`).checked = true;
-        currentIndex = 8;
         drawCurrent();
         redrawWords();
         drawTemplateSVG();
