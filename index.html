@@ -114,8 +114,7 @@
         }
 
         .demo {
-            max-width: 52rem;
-            margin: 1.5rem auto 2rem;
+            margin: 1.5rem 0 2rem;
         }
 
         .demo small {
@@ -124,6 +123,12 @@
             gap: 0.4em 1em;
             margin-top: 0.6em;
             color: #56524b;
+        }
+
+        @media screen {
+            .player, .centered-images img, .section {
+                box-shadow: 0 1px 3px #34230d12, 0 5px 14px #34230d0f;
+            }
         }
 
         .player {
