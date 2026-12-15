@@ -128,16 +128,13 @@
 
         .player span {
             position: absolute;
-            left: 4%;
-            bottom: 6%;
-            display: flex;
-            align-items: center;
-            gap: 0.6em;
-            padding: 0.75em 1em;
+            left: 3%;
+            top: 4%;
+            padding: 0.7em 0.85em;
             background: #ffb14d;
             color: #19150f;
             border-radius: 2em;
-            font-size: clamp(0.8rem, 1.3vw, 1rem);
+            font-size: clamp(0.75rem, 1.3vw, 1rem);
         }
 
         .player button:hover span {
@@ -456,7 +453,7 @@
                     <video controls playsinline preload="none" width="1280" height="720"
                            poster="video/bitcan-poster.jpg" src="video/bitcan-flyover.mp4"
                            aria-label="Decoding 12 example Stack glyphs on a dog tag"></video>
-                    <button type="button" id="play_demo" hidden><span>▶ Play demo · 0:42</span></button>
+                    <button type="button" id="play_demo" aria-label="Play short demo" hidden><span>▶ Play short demo</span></button>
                 </div>
                 <small>
                     <span>Stack format · Example words only</span>
