@@ -748,19 +748,16 @@
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
             <p>Stack source · <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">Block #940984</a><span id="fold_note" hidden> · Fold changes the diagonal order in the lower square.</span></p>
-            <pre class="command-block"><code><b>python3</b> -I - &lt;&lt;<samp>'PY'</samp>
+            <pre class="command-block"><code><b>python3</b> -I - &lt;&lt;<samp>'BitCanAlphabet'</samp>
 <b>import</b> hashlib
 <b>from</b> urllib.request <b>import</b> urlopen
 
-txid = <samp>"2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133"</samp>
-tx = urlopen(<samp>f"https://blockstream.info/api/tx/{txid}/raw"</samp>).read()
-expected = <samp>"35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b"</samp>
-<b>if</b> hashlib.sha256(tx).hexdigest() != expected:
-    <b>raise</b> SystemExit(<samp>"Bad transaction hash"</samp>)
+tx = urlopen(<samp>"https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/raw"</samp>).read()
+<b>if</b> hashlib.sha256(tx).hexdigest() != <samp>"35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b"</samp>: <b>raise</b> SystemExit(<samp>"Bad transaction hash"</samp>)
 
 source = tx[<em>64</em>:<em>422</em>].decode()
 <span id="reproduce"></span><b>exec</b>(source)
-<samp>PY</samp></code></pre>
+<samp>BitCanAlphabet</samp></code></pre>
             <template id="fold_conversion">
 <i># Stack     blank   \     /     X</i>
 top    = (<samp>"  "</samp>, <samp>"\\ "</samp>, <samp>" /"</samp>, <samp>r"\/"</samp>)
