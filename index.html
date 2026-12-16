@@ -465,41 +465,6 @@
             right: 0.6rem;
         }
 
-        .format-overlay {
-            position: absolute;
-            top: 0.5em;
-            right: 0.5em;
-            display: flex;
-            align-items: center;
-            gap: 0.3em;
-            padding: 0.3em 0.45em;
-            border-radius: 0.3em;
-            color: white;
-            background: rgba(0, 0, 0, 0.82);
-            box-shadow: var(--box-shadow);
-            font-size: 0.75em;
-            font-weight: bold;
-            line-height: 1;
-            pointer-events: none;
-        }
-
-        .format-overlay[hidden] {
-            display: none;
-        }
-
-        .format-overlay .format-glyph {
-            width: 0.8em;
-            height: 1.6em;
-        }
-
-        .format-overlay line.light {
-            stroke: #666;
-        }
-
-        .format-overlay line.bold {
-            stroke: white;
-        }
-
         .section {
             background: white;
             border: var(--light-grey-border);
@@ -671,15 +636,15 @@
                         <span class="thumbnail"><img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed"></span>
                         <span class="caption">Cut the can</span>
                     </a>
-                    <a href="img/pic_2.jpg" data-glyph-format="stack">
+                    <a href="img/pic_2.jpg" data-fold="img/pic_2_fold.jpg">
                         <span class="thumbnail"><img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template"></span>
                         <span class="caption">Stamp the glyphs</span>
                     </a>
-                    <a href="img/pic_3.jpg" data-glyph-format="stack">
+                    <a href="img/pic_3.jpg" data-fold="img/pic_3_fold.jpg">
                         <span class="thumbnail"><img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet"></span>
                         <span class="caption">Peel off the template</span>
                     </a>
-                    <a href="img/pic_4.jpg" data-glyph-format="stack">
+                    <a href="img/pic_4.jpg" data-fold="img/pic_4_fold.jpg">
                         <span class="thumbnail"><img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum"></span>
                         <span class="caption">Check the plate</span>
                     </a>
@@ -688,18 +653,18 @@
             <details open>
                 <summary id="durable_setup">Durable · Steel tag</summary>
                 <div class="centered-images">
-                    <a href="img/pic_5.jpg" data-glyph-format="stack">
+                    <a href="img/pic_5.jpg" data-fold="img/pic_5_fold.jpg">
                         <span class="thumbnail"><img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag"></span>
                         <span class="caption">Engrave the tag</span>
                     </a>
-                    <a href="img/pic_6.jpg" data-glyph-format="stack">
+                    <a href="img/pic_6.jpg" data-fold="img/pic_6_fold.jpg">
                         <span class="thumbnail"><img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag"></span>
                         <span class="caption">Check the glyphs</span>
                     </a>
                 </div>
             </details>
         </div>
-        <p>Use the word list below for exact glyphs. The photos and video are illustrations. Anyone with the matching table can read the words, so keep your backup private.</p>
+        <p>The photos follow your format selection. The video uses Stack. Use the word list below for exact glyphs. Anyone with the matching table can read the words, so keep your backup private.</p>
         <details class="section">
             <summary id="encoding">Encoding Instructions</summary>
             <details class="section" open="open">
@@ -1003,29 +968,20 @@ python3 fold.py</pre>
         }
     }
 
-    document.querySelectorAll('.centered-images a[data-glyph-format]').forEach(link => {
-        const format = link.dataset.glyphFormat;
-        const overlay = document.createElement('span');
-        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        overlay.className = 'format-overlay';
-        overlay.hidden = true;
-        svg.classList.add('format-glyph');
-        svg.dataset.format = format;
-        svg.setAttribute('viewBox', '-8 -8 66 116');
-        svg.setAttribute('aria-hidden', 'true');
-        overlay.append(svg, format[0].toUpperCase() + format.slice(1));
-        link.appendChild(overlay);
-    });
-
     const formatGlyph = asBinary((1 << 2) | (1 << 3) | (1 << 5) | (1 << 7) | (1 << 8)).split('').reverse().join('');
     document.querySelectorAll('.format-glyph').forEach(svg => {
         drawChar(svg, formatGlyph, false, 0, 0, false, glyphFormats[svg.dataset.format]);
     });
 
-    function updateFormatOverlays(activeFormat) {
-        document.querySelectorAll('.centered-images a[data-glyph-format]').forEach(link => {
-            link.querySelector('.format-overlay').hidden = link.dataset.glyphFormat === activeFormat;
-        });
+    function updateGallery(format) {
+        for (const photo of photos) {
+            if (!photo.dataset.fold) continue;
+            photo.dataset.stack ??= photo.getAttribute('href');
+            const src = photo.dataset[format];
+            photo.href = src;
+            photo.querySelector('img').src = src;
+        }
+        if (gallery.open) showPhoto(photoIndex);
     }
 
     const crcTable = Array.from({length: 256}, (_, index) => {
@@ -1260,7 +1216,7 @@ python3 fold.py</pre>
         drawCurrent();
         redrawWords();
         drawTemplateSVG();
-        updateFormatOverlays(format);
+        updateGallery(format);
     }
 
     document.querySelectorAll('input[name="glyphFormat"]')
@@ -1272,7 +1228,7 @@ python3 fold.py</pre>
         selectFormat(formatFromHash());
     });
 
-    updateFormatOverlays(activeFormat);
+    updateGallery(activeFormat);
     drawTemplateSVG();
 </script>
 </body>
