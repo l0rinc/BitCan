@@ -502,10 +502,37 @@
             border-radius: 0.5em;
         }
 
+        .command {
+            position: relative;
+            margin-top: 1.8rem;
+        }
+
+        #copy_command {
+            position: absolute;
+            top: 0;
+            right: 0.8rem;
+            transform: translateY(-50%);
+            display: flex;
+            align-items: center;
+            gap: 0.4em;
+            padding: 0.55em 0.85em;
+            border: var(--light-grey-border);
+            border-radius: 0.55em;
+            box-shadow: var(--box-shadow);
+            background: white;
+            color: inherit;
+            font: 600 0.85rem system-ui, sans-serif;
+            cursor: pointer;
+        }
+
+        #copy_command:hover, #copy_command:focus-visible {
+            background: #22211e;
+            color: white;
+        }
+
         .command-block {
-            user-select: all;
-            margin: 1em 0 0;
-            padding: 0.9em;
+            margin: 0;
+            padding: 1.65rem 0.9em 0.9em;
             overflow-x: auto;
             white-space: pre-wrap;
             word-break: break-word;
@@ -608,7 +635,7 @@
                 background: none;
             }
 
-            .tools, .demo, #show_words, #toc_container, .toc-item, #letter_preview:not([hidden]) {
+            .tools, .demo, #show_words, #copy_command, #toc_container, .toc-item, #letter_preview:not([hidden]) {
                 display: none;
             }
 
@@ -748,7 +775,15 @@
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
             <p>Stack source · <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">Block #940984</a><span id="fold_note" hidden> · Fold changes the diagonal order in the lower square.</span></p>
-            <pre class="command-block"><code><b>python3</b> -I - &lt;&lt;<samp>'ALPHABET'</samp>
+            <div class="command">
+                <button type="button" id="copy_command" title="Copy full command">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <rect x="8" y="8" width="13" height="13" rx="2"/>
+                        <path d="M15 5V4a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h1"/>
+                    </svg>
+                    <span aria-live="polite">Copy</span>
+                </button>
+                <pre class="command-block"><code><b>python3</b> -I - &lt;&lt;<samp>'ALPHABET'</samp>
 <b>import</b> hashlib
 <b>from</b> urllib.request <b>import</b> urlopen
 
@@ -758,6 +793,7 @@ tx = urlopen(<samp>"https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de17
 <span id="reproduce"></span>
 <b>exec</b>(source)
 <samp>ALPHABET</samp></code></pre>
+            </div>
             <template id="stack_conversion">source = tx[<em>64</em>:<em>422</em>].decode()</template>
             <template id="fold_conversion">top, bottom = (<samp>"  "</samp>, <samp>"\\ "</samp>, <samp>" /"</samp>, <samp>r"\/"</samp>), (<samp>"  "</samp>, <samp>"/ "</samp>, <samp>" \\"</samp>, <samp>"/\\"</samp>)
 source = tx[<em>64</em>:<em>422</em>].decode().replace(<samp>r"r' \/X'"</samp>, <samp>"(top if i == 1 else bottom)"</samp>)  <i># Change Stack to Fold</i>
@@ -996,7 +1032,28 @@ source = source.replace(<samp>"]*3"</samp>, <samp>"]*4"</samp>)  <i># Widen hori
         drawChar(svg, formatGlyph, false, 0, 0, false, glyphFormats[svg.dataset.format]);
     });
 
+    const copyButton = document.getElementById('copy_command');
+    const copyLabel = copyButton.querySelector('span');
+    const command = document.querySelector('.command-block code');
+    let copyTimer;
+
+    copyButton.addEventListener('click', async () => {
+        const text = command.textContent;
+        try {
+            await navigator.clipboard.writeText(text);
+            if (text !== command.textContent) return;
+            copyLabel.textContent = 'Copied';
+        } catch {
+            if (text !== command.textContent) return;
+            window.getSelection().selectAllChildren(command);
+            copyLabel.textContent = 'Selected';
+        }
+        clearTimeout(copyTimer);
+        copyTimer = setTimeout(() => copyLabel.textContent = 'Copy', 2000);
+    });
+
     function updateFormatExamples(format) {
+        copyLabel.textContent = 'Copy';
         const conversion = document.getElementById(format + '_conversion');
         document.getElementById('reproduce').replaceChildren(conversion.content.cloneNode(true));
         document.getElementById('fold_note').hidden = format !== 'fold';
