@@ -474,6 +474,7 @@
         }
 
         .command-block {
+            user-select: all;
             margin: 1em 0 0;
             padding: 0.9em;
             overflow-x: auto;
@@ -716,29 +717,9 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <p>The <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> contains the Stack reproducer. This command checks the SHA-256 of the full transaction, including witness data, before saving the Python source. Inspect the source before running it. It downloads the English BIP39 list and checks its CRC32.</p>
-            <pre class="command-block">curl -fsSL https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | python3 -c '
-import hashlib, re, sys
-from pathlib import Path
-
-tx = bytes.fromhex(sys.stdin.read())
-if hashlib.sha256(tx).hexdigest() != "35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b":
-    sys.exit("Transaction checksum mismatch")
-source, = re.findall(rb"print[(][ -~]+", tx)
-Path("stack.py").write_bytes(source + b"\n")
-' &amp;&amp; cat stack.py</pre>
-            <p>For Stack, run <code>python3 stack.py</code>.</p>
-            <p>For Fold, apply this local change to the same file. The two diagonals meet at the bottom of the upper square (<code>\/</code>) and at the top of the lower square (<code>/\</code>). The extra column keeps single strokes on the correct side.</p>
-            <pre class="command-block">python3 - &lt;&lt;'PY'
-from pathlib import Path
-
-source = Path("stack.py").read_text()
-top = ("  ", "\\ ", " /", "\\/")
-bottom = ("  ", "/ ", " \\", "/\\")
-source = source.replace(r"r' \/X'", f"({top!r} if i == 1 else {bottom!r})")
-Path("fold.py").write_text(source.replace("' -'[n&gt;&gt;i&amp;1]*3", "' -'[n&gt;&gt;i&amp;1]*4"))
-PY
-python3 fold.py</pre>
+            <pre class="command-block">curl -fsSL https://bitcan.world/reproduce.py | python3 - <span id="command_format">stack</span></pre>
+            <p>This runs the <a href="reproduce.py">Python script</a> and prints all 2,048 glyphs. It checks the SHA-256 of the <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> before running the archived Stack code, which checks the English word list with CRC32.</p>
+            <p>For Fold, the script changes each X to <code>\/</code> in the upper square and <code>/\</code> in the lower square.</p>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -973,7 +954,8 @@ python3 fold.py</pre>
         drawChar(svg, formatGlyph, false, 0, 0, false, glyphFormats[svg.dataset.format]);
     });
 
-    function updateGallery(format) {
+    function updateFormatExamples(format) {
+        document.getElementById('command_format').textContent = format;
         for (const photo of photos) {
             if (!photo.dataset.fold) continue;
             photo.dataset.stack ??= photo.getAttribute('href');
@@ -1216,7 +1198,7 @@ python3 fold.py</pre>
         drawCurrent();
         redrawWords();
         drawTemplateSVG();
-        updateGallery(format);
+        updateFormatExamples(format);
     }
 
     document.querySelectorAll('input[name="glyphFormat"]')
@@ -1228,7 +1210,7 @@ python3 fold.py</pre>
         selectFormat(formatFromHash());
     });
 
-    updateGallery(activeFormat);
+    updateFormatExamples(activeFormat);
     drawTemplateSVG();
 </script>
 </body>
