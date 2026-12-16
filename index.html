@@ -240,6 +240,17 @@
             outline-offset: 1px;
         }
 
+        @media (hover: hover) {
+            .format-option:hover {
+                background: #fff0d7;
+                color: #8a350f;
+            }
+
+            .format-switcher input:checked + .format-option:hover {
+                background: #49352a;
+            }
+        }
+
         .word-box {
             box-sizing: border-box;
             width: 5.25rem;
@@ -349,6 +360,19 @@
         }
 
         @media (prefers-reduced-motion: no-preference) {
+            .format-option {
+                transition: background-color 180ms ease, color 180ms ease;
+            }
+
+            @keyframes expand-section {
+                from { opacity: 0; transform: translateY(-0.4rem); }
+                to { opacity: 1; transform: translateY(0); }
+            }
+
+            details[open] > :not(summary) {
+                animation: expand-section 220ms ease-out;
+            }
+
             .thumbnail img, .thumbnail::after, .word-box, .format-glyph,
             .template-glyph, #animationContainer, .logo {
                 transition: transform 200ms ease, box-shadow 200ms ease;
