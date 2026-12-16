@@ -746,9 +746,9 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <p>Run in Bash to download the <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">transaction in block #940984</a> and verify its SHA-256. The last pipeline extracts and runs the embedded Python to print all 2,048 glyphs.</p>
-            <p id="fold_note" hidden>Fold reverses the diagonals between the upper and lower squares, so the command adjusts the archived Python before running it.</p>
-            <pre class="command-block">tx=$(curl -fsSL https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex) &amp;&amp; echo "$tx" | xxd -r -p | shasum -a 256 -c &lt;(echo '35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b  -') &amp;&amp; echo "$tx" | xxd -r -p | dd bs=1 skip=64 count=358<span id="fold_adjustment"></span> | python3 -I</pre>
+            <p>Run in Bash with curl and Python 3.8 or later. Python checks the SHA-256 of the full <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">transaction in block #940984</a> before running the 358 bytes of code at offset 64.</p>
+            <p id="fold_note" hidden>Fold uses different diagonals in the upper and lower squares. The command changes those two rows and widens the horizontal lines by one character.</p>
+            <pre class="command-block">curl -fsSL https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/raw | python3 -I -c 'import hashlib, sys; tx=sys.stdin.buffer.read(); hashlib.sha256(tx).hexdigest()=="35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b" or sys.exit("Bad transaction hash"); <span id="reproduce">exec(tx[64:422])</span>'</pre>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -984,8 +984,9 @@
     });
 
     function updateFormatExamples(format) {
-        document.getElementById('fold_adjustment').textContent = format === 'fold'
-            ? String.raw` | python3 -I -c "import sys; code=sys.stdin.read().replace(r\"r' \/X'\",r\"(('  ','\\\\ ',' /','\\\\/') if i==1 else ('  ','/ ',' \\\\','/\\\\'))\").replace(']*3',']*4'); print(code)"` : '';
+        document.getElementById('reproduce').textContent = format === 'fold'
+            ? String.raw`fold={1:("  ","\\ "," /","\\/"),6:("  ","/ "," \\","/\\")}; exec(tx[64:422].decode().replace("r\x27 \\/X\x27","fold[i]").replace("]*3","]*4"))`
+            : 'exec(tx[64:422])';
         document.getElementById('fold_note').hidden = format !== 'fold';
         for (const photo of photos) {
             if (!photo.dataset.fold) continue;
