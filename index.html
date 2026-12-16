@@ -513,8 +513,14 @@
             border-radius: 0.5em;
             background: rgba(255, 255, 255, 0.7);
             box-shadow: var(--box-shadow);
-            font: 0.9em var(--font-family-monospace);
+            font: 0.9em/1.55 var(--font-family-monospace);
         }
+
+        .command-block code, .command-block samp { font: inherit; }
+        .command-block b { color: #64399b; }
+        .command-block samp { color: #00665e; }
+        .command-block em { color: #984311; font-style: normal; }
+        .command-block i { color: #586475; }
 
         .template-svg-container {
             display: flex;
@@ -741,9 +747,28 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <p>Run in Bash with curl and Python 3.8 or later. Python checks the SHA-256 of the full <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">transaction in block #940984</a> before running the 358 bytes of code at offset 64.</p>
-            <p id="fold_note" hidden>Fold uses different diagonals in the upper and lower squares. The command changes those two rows and widens the horizontal lines by one character.</p>
-            <pre class="command-block">curl -fsSL https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/raw | python3 -I -c 'import hashlib, sys; tx=sys.stdin.buffer.read(); hashlib.sha256(tx).hexdigest()=="35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b" or sys.exit("Bad transaction hash"); <span id="reproduce">exec(tx[64:422])</span>'</pre>
+            <p>Stack source · <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">Block #940984</a><span id="fold_note" hidden> · Fold changes the diagonal order in the lower square.</span></p>
+            <pre class="command-block"><code><b>python3</b> -I - &lt;&lt;<samp>'PY'</samp>
+<b>import</b> hashlib
+<b>from</b> urllib.request <b>import</b> urlopen
+
+txid = <samp>"2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133"</samp>
+tx = urlopen(<samp>f"https://blockstream.info/api/tx/{txid}/raw"</samp>).read()
+expected = <samp>"35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b"</samp>
+<b>if</b> hashlib.sha256(tx).hexdigest() != expected:
+    <b>raise</b> SystemExit(<samp>"Bad transaction hash"</samp>)
+
+source = tx[<em>64</em>:<em>422</em>].decode()
+<span id="reproduce"></span><b>exec</b>(source)
+<samp>PY</samp></code></pre>
+            <template id="fold_conversion">
+<i># Stack     blank   \     /     X</i>
+top    = (<samp>"  "</samp>, <samp>"\\ "</samp>, <samp>" /"</samp>, <samp>r"\/"</samp>)
+bottom = (<samp>"  "</samp>, <samp>"/ "</samp>, <samp>" \\"</samp>, <samp>"/\\"</samp>)
+
+source = source.replace(<samp>r"r' \/X'"</samp>, <samp>"(top if i == 1 else bottom)"</samp>)
+source = source.replace(<samp>"]*3"</samp>, <samp>"]*4"</samp>)  <i># Widen horizontal strokes</i>
+</template>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -979,9 +1004,11 @@
     });
 
     function updateFormatExamples(format) {
-        document.getElementById('reproduce').textContent = format === 'fold'
-            ? String.raw`fold={1:("  ","\\ "," /","\\/"),6:("  ","/ "," \\","/\\")}; exec(tx[64:422].decode().replace("r\x27 \\/X\x27","fold[i]").replace("]*3","]*4"))`
-            : 'exec(tx[64:422])';
+        const conversion = document.getElementById('reproduce');
+        conversion.replaceChildren();
+        if (format === 'fold') {
+            conversion.append(document.getElementById('fold_conversion').content.cloneNode(true));
+        }
         document.getElementById('fold_note').hidden = format !== 'fold';
         for (const photo of photos) {
             if (!photo.dataset.fold) continue;
