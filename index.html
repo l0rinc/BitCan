@@ -737,10 +737,21 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <p id="fold_reproducer_todo" hidden><strong>TODO:</strong> Archive the Fold glyph reference table on-chain.</p>
-            <p>The Stack glyph reference table is also archived <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">in block #940984</a>.</p>
-            <p>Run the following script in your terminal to extract the embedded Python snippet and print the reference table:</p>
-            <pre class="command-block">curl -s https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | xxd -r -p | strings | grep bitcan | python</pre>
+            <p>The <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> contains the Stack reproducer. Save the Python source and inspect it before running it. It downloads the English BIP39 list and checks its CRC32.</p>
+            <pre class="command-block">curl -fsSL https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | xxd -r -p | strings | grep bitcan &gt; stack.py
+cat stack.py</pre>
+            <p>For Stack, run <code>python3 stack.py</code>.</p>
+            <p>For Fold, apply this local change to the same file. The two diagonals meet at the bottom of the upper square (<code>\/</code>) and at the top of the lower square (<code>/\</code>). The extra column keeps single strokes on the correct side.</p>
+            <pre class="command-block">python3 - &lt;&lt;'PY'
+from pathlib import Path
+
+source = Path("stack.py").read_text()
+top = ("  ", "\\ ", " /", "\\/")
+bottom = ("  ", "/ ", " \\", "/\\")
+source = source.replace(r"r' \/X'", f"({top!r} if i == 1 else {bottom!r})")
+Path("fold.py").write_text(source.replace("' -'[n&gt;&gt;i&amp;1]*3", "' -'[n&gt;&gt;i&amp;1]*4"))
+PY
+python3 fold.py</pre>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -996,10 +1007,6 @@
         });
     }
 
-    function updateFoldReproducerTodo(activeFormat) {
-        document.getElementById('fold_reproducer_todo').hidden = activeFormat !== 'fold';
-    }
-
     const crcTable = Array.from({length: 256}, (_, index) => {
         let crc = index;
         for (let bit = 0; bit < 8; bit++) {
@@ -1233,7 +1240,6 @@
         redrawWords();
         drawTemplateSVG();
         updateFormatOverlays(format);
-        updateFoldReproducerTodo(format);
     }
 
     document.querySelectorAll('input[name="glyphFormat"]')
@@ -1246,7 +1252,6 @@
     });
 
     updateFormatOverlays(activeFormat);
-    updateFoldReproducerTodo(activeFormat);
     drawTemplateSVG();
 </script>
 </body>
