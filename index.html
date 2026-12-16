@@ -751,9 +751,17 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <p>The <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> contains the Stack reproducer. Save the Python source and inspect it before running it. It downloads the English BIP39 list and checks its CRC32.</p>
-            <pre class="command-block">curl -fsSL https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | xxd -r -p | strings | grep bitcan &gt; stack.py
-cat stack.py</pre>
+            <p>The <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> contains the Stack reproducer. This command checks the SHA-256 of the full transaction, including witness data, before saving the Python source. Inspect the source before running it. It downloads the English BIP39 list and checks its CRC32.</p>
+            <pre class="command-block">curl -fsSL https://mempool.space/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/hex | python3 -c '
+import hashlib, re, sys
+from pathlib import Path
+
+tx = bytes.fromhex(sys.stdin.read())
+if hashlib.sha256(tx).hexdigest() != "35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b":
+    sys.exit("Transaction checksum mismatch")
+source, = re.findall(rb"print[(][ -~]+", tx)
+Path("stack.py").write_bytes(source + b"\n")
+' &amp;&amp; cat stack.py</pre>
             <p>For Stack, run <code>python3 stack.py</code>.</p>
             <p>For Fold, apply this local change to the same file. The two diagonals meet at the bottom of the upper square (<code>\/</code>) and at the top of the lower square (<code>/\</code>). The extra column keeps single strokes on the correct side.</p>
             <pre class="command-block">python3 - &lt;&lt;'PY'
