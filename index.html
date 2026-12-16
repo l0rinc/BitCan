@@ -241,7 +241,8 @@
         }
 
         .word-box {
-            width: 3em;
+            box-sizing: border-box;
+            width: 5.25rem;
             padding: 0.3em;
             display: flex;
             flex-direction: column;
@@ -251,6 +252,18 @@
             box-shadow: var(--box-shadow);
             border: var(--light-grey-border);
             border-radius: 0.5em;
+        }
+
+        .word-box svg {
+            width: 100%;
+            text-rendering: geometricPrecision;
+        }
+
+        @media screen {
+            #words_container .word-box {
+                /* Ten cards and nine half-rem gaps at most. */
+                width: max(4.875rem, (100% - 4.5rem) / 10);
+            }
         }
 
         .setups {
@@ -599,6 +612,7 @@
             }
 
             .word-box {
+                width: 3.75rem;
                 background: white;
                 box-shadow: none;
                 page-break-inside: avoid;
@@ -910,7 +924,7 @@ python3 fold.py</pre>
             textElement.setAttribute("x", width / 2);
             textElement.setAttribute("y", 10);
             textElement.setAttribute("text-anchor", "middle");
-            textElement.setAttribute("style", "font: 0.8em 'Courier New', monospace;");
+            textElement.setAttribute("style", "font: 13px 'Courier New', monospace;");
 
             const boldTspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
             boldTspan.setAttribute("style", "font-weight: bold;");
@@ -935,12 +949,11 @@ python3 fold.py</pre>
         binaryTextElement.setAttribute("x", width / 2);
         binaryTextElement.setAttribute("y", svgHeight - 10);
         binaryTextElement.setAttribute("text-anchor", "middle");
-        binaryTextElement.setAttribute("style", "font: 0.55em 'Courier New', monospace;");
+        binaryTextElement.setAttribute("style", "font: 9.5px 'Courier New', monospace;");
 
         for (const char of binaryString) {
             const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
-            tspan.setAttribute("style", "font-style: italic;");
-            parseInt(char) && tspan.setAttribute("style", "font-style: italic; font-weight: bold;");
+            if (char === '1') tspan.setAttribute('font-weight', 'bold');
             tspan.textContent = char;
             binaryTextElement.appendChild(tspan);
         }
