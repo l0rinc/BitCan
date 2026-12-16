@@ -722,9 +722,10 @@
         </details>
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
-            <pre class="command-block">curl -fsSL https://bitcan.world/reproduce.py | python3 - <span id="command_format">stack</span></pre>
-            <p>The <a href="reproduce.py">Python script</a> verifies the SHA-256 of the <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> and the CRC32 of the English word list before printing all 2,048 glyphs.</p>
-            <p id="fold_note" hidden>Fold reverses the diagonal directions between the upper and lower squares, so the script automatically adjusts the archived Python code.</p>
+            <p>Fetch the raw <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133">transaction in block #940984</a>, check its SHA-256 and extract the 358 bytes of Python starting at byte offset 64. The final pipe runs that code to print all 2,048 glyphs.</p>
+            <p id="fold_note" hidden>Fold reverses the diagonals between the upper and lower squares, so the command adjusts the Python code before printing it.</p>
+            <label><input type="checkbox" id="source_only"> Show source only, without running it</label>
+            <pre class="command-block">python3 -I -c "from urllib.request import urlopen; import hashlib, sys; tx=urlopen('https://blockstream.info/api/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133/raw').read(); hashlib.sha256(tx).hexdigest() == '35fcfeb5ab4245d900424cee1d6aa74e1587ec11e961ae0f20e70de94cc8950b' or sys.exit('Transaction checksum mismatch'); code=tx[64:422].decode(); <span id="fold_adjustment"></span>print(code)"<span id="run_source"> | python3 -I</span></pre>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -959,8 +960,16 @@
         drawChar(svg, formatGlyph, false, 0, 0, false, glyphFormats[svg.dataset.format]);
     });
 
+    const sourceOnly = document.getElementById('source_only');
+    function updateCommand() {
+        document.getElementById('run_source').textContent = sourceOnly.checked ? '' : ' | python3 -I';
+    }
+    sourceOnly.addEventListener('change', updateCommand);
+    updateCommand();
+
     function updateFormatExamples(format) {
-        document.getElementById('command_format').textContent = format;
+        document.getElementById('fold_adjustment').textContent = format === 'fold'
+            ? String.raw`code=code.replace(r\"r' \/X'\",r\"(('  ','\\\\ ',' /','\\\\/') if i==1 else ('  ','/ ',' \\\\','/\\\\'))\").replace(']*3',']*4'); ` : '';
         document.getElementById('fold_note').hidden = format !== 'fold';
         for (const photo of photos) {
             if (!photo.dataset.fold) continue;
