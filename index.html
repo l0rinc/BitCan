@@ -718,8 +718,8 @@
         <details class="section">
             <summary id="on_chain_reproducer">On-Chain Glyph Reproducer</summary>
             <pre class="command-block">curl -fsSL https://bitcan.world/reproduce.py | python3 - <span id="command_format">stack</span></pre>
-            <p>This runs the <a href="reproduce.py">Python script</a> and prints all 2,048 glyphs. It checks the SHA-256 of the <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> before running the archived Stack code, which checks the English word list with CRC32.</p>
-            <p>For Fold, the script changes each X to <code>\/</code> in the upper square and <code>/\</code> in the lower square.</p>
+            <p>The <a href="reproduce.py">Python script</a> verifies the SHA-256 of the <a href="https://mempool.space/tx/2a5525e24ac3beb36c736aa8de173e3f326d50d128ac7fa0147ea83cef30c133" target="_blank">transaction in block #940984</a> and the CRC32 of the English word list before printing all 2,048 glyphs.</p>
+            <p id="fold_note" hidden>Fold reverses the diagonal directions between the upper and lower squares, so the script automatically adjusts the archived Python code.</p>
         </details>
     </article>
     <section class="section" aria-labelledby="word_list">
@@ -956,6 +956,7 @@
 
     function updateFormatExamples(format) {
         document.getElementById('command_format').textContent = format;
+        document.getElementById('fold_note').hidden = format !== 'fold';
         for (const photo of photos) {
             if (!photo.dataset.fold) continue;
             photo.dataset.stack ??= photo.getAttribute('href');
