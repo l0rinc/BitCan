@@ -348,6 +348,64 @@
             }
         }
 
+        body:has(#gallery[open]) {
+            overflow: hidden;
+        }
+
+        #gallery {
+            background: transparent;
+            color: white;
+            border: none;
+            padding: 0;
+            max-width: 94vw;
+            max-height: 96dvh;
+        }
+
+        #gallery::backdrop {
+            background: #12100ee0;
+            backdrop-filter: blur(12px);
+        }
+
+        #gallery img {
+            display: block;
+            max-width: 94vw;
+            max-height: calc(96dvh - 4rem);
+            border-radius: 0.75rem;
+            margin: auto;
+        }
+
+        #gallery footer {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            padding-top: 0.5rem;
+            text-align: center;
+        }
+
+        #gallery button {
+            width: 2.75rem;
+            height: 2.75rem;
+            flex: none;
+            border: none;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            background: #24211eee;
+            color: white;
+            cursor: pointer;
+        }
+
+        #gallery button:hover, #gallery button:focus-visible {
+            background: #ffb14d;
+            color: #19150f;
+        }
+
+        #gallery_close {
+            position: absolute;
+            top: 0.6rem;
+            right: 0.6rem;
+        }
+
         .format-overlay {
             position: absolute;
             top: 0.5em;
@@ -533,28 +591,28 @@
             <details open>
                 <summary id="basic_setup">Basic · Aluminum can</summary>
                 <div class="centered-images">
-                    <a href="img/pic_1.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed">Cut the can
+                    <a href="img/pic_1.jpg">
+                        <img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed"><span class="caption">Cut the can</span>
                     </a>
-                    <a href="img/pic_2.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template">Stamp the glyphs
+                    <a href="img/pic_2.jpg" data-glyph-format="stack">
+                        <img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template"><span class="caption">Stamp the glyphs</span>
                     </a>
-                    <a href="img/pic_3.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet">Peel off the template
+                    <a href="img/pic_3.jpg" data-glyph-format="stack">
+                        <img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet"><span class="caption">Peel off the template</span>
                     </a>
-                    <a href="img/pic_4.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum">Check the plate
+                    <a href="img/pic_4.jpg" data-glyph-format="stack">
+                        <img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum"><span class="caption">Check the plate</span>
                     </a>
                 </div>
             </details>
             <details open>
                 <summary id="durable_setup">Durable · Steel tag</summary>
                 <div class="centered-images">
-                    <a href="img/pic_5.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag">Engrave the tag
+                    <a href="img/pic_5.jpg" data-glyph-format="stack">
+                        <img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag"><span class="caption">Engrave the tag</span>
                     </a>
-                    <a href="img/pic_6.jpg" target="_blank" data-glyph-format="stack">
-                        <img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag">Check the glyphs
+                    <a href="img/pic_6.jpg" data-glyph-format="stack">
+                        <img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag"><span class="caption">Check the glyphs</span>
                     </a>
                 </div>
             </details>
@@ -623,6 +681,15 @@
         <div id="words_container"></div>
     </section>
 </main>
+<dialog id="gallery" aria-labelledby="gallery_caption">
+    <button type="button" id="gallery_close" aria-label="Close gallery" autofocus>×</button>
+    <img alt="">
+    <footer>
+        <button type="button" id="gallery_prev" aria-label="Previous image">←</button>
+        <span id="gallery_caption" aria-live="polite"></span>
+        <button type="button" id="gallery_next" aria-label="Next image">→</button>
+    </footer>
+</dialog>
 
 <script>
     const BIP39_WORDLIST_URL = 'https://raw.githubusercontent.com/bitcoin/bips/master/bip-0039/english.txt';
@@ -672,6 +739,41 @@
 
     let activeFormat = formatFromHash();
     document.querySelector(`input[name="glyphFormat"][value="${activeFormat}"]`).checked = true;
+    const gallery = document.getElementById('gallery');
+    const photos = Array.from(document.querySelectorAll('.centered-images a'));
+    let photoIndex = 0;
+
+    function showPhoto(index) {
+        photoIndex = (index + photos.length) % photos.length;
+        const photo = photos[photoIndex];
+        const image = gallery.querySelector('img');
+        image.src = photo.href;
+        image.alt = photo.querySelector('img').alt;
+        document.getElementById('gallery_caption').textContent =
+            `${photoIndex + 1} / ${photos.length} · ${photo.querySelector('.caption').textContent}`;
+    }
+
+    photos.forEach((photo, index) => {
+        photo.setAttribute('aria-haspopup', 'dialog');
+        photo.addEventListener('click', event => {
+            if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+            event.preventDefault();
+            showPhoto(index);
+            gallery.showModal();
+        });
+    });
+
+    document.getElementById('gallery_close').onclick = () => gallery.close();
+    document.getElementById('gallery_prev').onclick = () => showPhoto(photoIndex - 1);
+    document.getElementById('gallery_next').onclick = () => showPhoto(photoIndex + 1);
+    gallery.addEventListener('click', event => {
+        if (event.target === gallery) gallery.close();
+    });
+    gallery.addEventListener('keydown', event => {
+        if (event.key === 'ArrowLeft') showPhoto(photoIndex - 1);
+        if (event.key === 'ArrowRight') showPhoto(photoIndex + 1);
+    });
+
     const video = document.querySelector('video');
     const playButton = document.getElementById('play_demo');
     playButton.hidden = false;
