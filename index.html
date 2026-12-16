@@ -126,7 +126,7 @@
         }
 
         @media screen {
-            .player, .centered-images img, .section {
+            .player, .thumbnail, .section {
                 box-shadow: 0 1px 3px #34230d12, 0 5px 14px #34230d0f;
             }
         }
@@ -292,12 +292,58 @@
             text-decoration: underline;
         }
 
-        .centered-images img {
+        .thumbnail {
+            display: block;
+            position: relative;
+            overflow: hidden;
+            border-radius: 0.6rem;
+            margin-bottom: 0.45rem;
+        }
+
+        .thumbnail img {
             display: block;
             width: 100%;
             height: auto;
-            border-radius: 0.6rem;
-            margin-bottom: 0.45rem;
+        }
+
+        .thumbnail::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            border-radius: inherit;
+            pointer-events: none;
+        }
+
+        .centered-images a:is(:hover, :focus-visible) .thumbnail::after {
+            box-shadow: inset 0 0 1.6rem #21150580;
+        }
+
+        .template-glyph {
+            pointer-events: bounding-box;
+            transform-box: fill-box;
+            transform-origin: center;
+        }
+
+        .word-box:hover {
+            position: relative;
+            z-index: 1;
+            border-color: #df8b52;
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            .thumbnail img, .thumbnail::after, .word-box, .format-glyph,
+            .template-glyph, #animationContainer, .logo {
+                transition: transform 200ms ease, box-shadow 200ms ease;
+            }
+
+            .centered-images a:is(:hover, :focus-visible) img {
+                transform: scale(1.09);
+            }
+
+            .word-box:hover, .format-option:hover .format-glyph,
+            #animationContainer:hover, .template-glyph:hover, .logo:hover {
+                transform: scale(1.12);
+            }
         }
 
         @media (min-width: 48.01rem) and (max-width: 62rem) {
@@ -510,6 +556,22 @@
             cursor: pointer;
         }
 
+        .toc-item:is(:hover, :focus-visible) {
+            background: #ffb14d;
+        }
+
+        #letter_preview:not([hidden]) {
+            position: absolute;
+            display: flex;
+            gap: 0.4rem;
+            padding: 0.65rem;
+            border-radius: 0.75rem;
+            background: #272420;
+            box-shadow: 0 6px 20px #21150530;
+            z-index: 11;
+            pointer-events: none;
+        }
+
         #words_container {
             display: flex;
             flex-wrap: wrap;
@@ -532,7 +594,7 @@
                 background: none;
             }
 
-            .tools, .demo, #show_words, #toc_container, .toc-item {
+            .tools, .demo, #show_words, #toc_container, .toc-item, #letter_preview:not([hidden]) {
                 display: none;
             }
 
@@ -592,16 +654,20 @@
                 <summary id="basic_setup">Basic · Aluminum can</summary>
                 <div class="centered-images">
                     <a href="img/pic_1.jpg">
-                        <img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed"><span class="caption">Cut the can</span>
+                        <span class="thumbnail"><img src="img/pic_1.jpg" width="900" height="1200" alt="An aluminum can with its top and base removed"></span>
+                        <span class="caption">Cut the can</span>
                     </a>
                     <a href="img/pic_2.jpg" data-glyph-format="stack">
-                        <img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template"><span class="caption">Stamp the glyphs</span>
+                        <span class="thumbnail"><img src="img/pic_2.jpg" width="900" height="1200" alt="A punch aligned with the marked paper template"></span>
+                        <span class="caption">Stamp the glyphs</span>
                     </a>
                     <a href="img/pic_3.jpg" data-glyph-format="stack">
-                        <img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet"><span class="caption">Peel off the template</span>
+                        <span class="thumbnail"><img src="img/pic_3.jpg" width="900" height="1200" alt="The paper peeling away from the embossed sheet"></span>
+                        <span class="caption">Peel off the template</span>
                     </a>
                     <a href="img/pic_4.jpg" data-glyph-format="stack">
-                        <img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum"><span class="caption">Check the plate</span>
+                        <span class="thumbnail"><img src="img/pic_4.jpg" width="900" height="1200" alt="Six rows of paired glyphs on aluminum"></span>
+                        <span class="caption">Check the plate</span>
                     </a>
                 </div>
             </details>
@@ -609,10 +675,12 @@
                 <summary id="durable_setup">Durable · Steel tag</summary>
                 <div class="centered-images">
                     <a href="img/pic_5.jpg" data-glyph-format="stack">
-                        <img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag"><span class="caption">Engrave the tag</span>
+                        <span class="thumbnail"><img src="img/pic_5.jpg" width="900" height="1200" alt="An engraving pen, paper guides and a steel dog tag"></span>
+                        <span class="caption">Engrave the tag</span>
                     </a>
                     <a href="img/pic_6.jpg" data-glyph-format="stack">
-                        <img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag"><span class="caption">Check the glyphs</span>
+                        <span class="thumbnail"><img src="img/pic_6.jpg" width="900" height="1200" alt="Silver lines engraved on the finished black tag"></span>
+                        <span class="caption">Check the glyphs</span>
                     </a>
                 </div>
             </details>
@@ -678,6 +746,7 @@
     <section class="section" aria-labelledby="word_list">
         <h2 id="word_list" tabindex="-1">BIP39 word list</h2>
         <div id="toc_container"></div>
+        <div id="letter_preview" hidden aria-hidden="true"></div>
         <div id="words_container"></div>
     </section>
 </main>
@@ -948,6 +1017,32 @@
         return (crc ^ 0xFFFFFFFF) >>> 0;
     }
 
+    const preview = document.getElementById('letter_preview');
+
+    function previewLetter(button, heading) {
+        preview.replaceChildren();
+        let word = heading.nextElementSibling;
+        while (word?.classList.contains('word-box') && preview.childElementCount < 3) {
+            preview.appendChild(word.cloneNode(true));
+            word = word.nextElementSibling;
+        }
+        const rect = button.getBoundingClientRect();
+        preview.hidden = false;
+        const left = rect.left + (rect.width - preview.offsetWidth) / 2;
+        preview.style.left = Math.max(8, Math.min(left, document.documentElement.clientWidth - preview.offsetWidth - 8)) + 'px';
+        preview.style.top = window.scrollY + (rect.bottom + preview.offsetHeight + 8 <= window.innerHeight
+            ? rect.bottom + 6 : rect.top - preview.offsetHeight - 6) + 'px';
+    }
+
+    function hidePreview() {
+        preview.hidden = true;
+    }
+
+    window.addEventListener('resize', hidePreview);
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape') hidePreview();
+    });
+
     function fetchAndDisplayWords() {
         const wordsContainer = document.getElementById('words_container');
         const tocContainer = document.getElementById('toc_container');
@@ -981,7 +1076,12 @@
                         const button = document.createElement('button');
                         button.className = "toc-item";
                         button.textContent = lastLetter;
-                        button.onclick = () => sectionHeader.scrollIntoView({behavior: 'smooth', block: 'start'});
+                        button.onmouseenter = button.onfocus = () => previewLetter(button, sectionHeader);
+                        button.onmouseleave = button.onblur = hidePreview;
+                        button.onclick = () => {
+                            hidePreview();
+                            sectionHeader.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth'});
+                        };
                         tocContainer.appendChild(button);
                     }
 
@@ -1056,7 +1156,10 @@
             for (let col = 0; col < glyphsPerCol; col++) {
                 const x = inset + col * 2 * glyphWidth;
                 const y = inset + row * 3 * glyphWidth;
-                drawChar(template, '00000000000', false, x, y, dotted, glyphFormats[activeFormat]);
+                const glyph = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+                glyph.classList.add('template-glyph');
+                drawChar(glyph, '00000000000', false, x, y, dotted, glyphFormats[activeFormat]);
+                template.appendChild(glyph);
             }
         }
 
@@ -1123,6 +1226,7 @@
         .forEach(input => input.addEventListener('input', drawTemplateSVG));
 
     function selectFormat(format) {
+        hidePreview();
         activeFormat = format;
         document.querySelector(`input[name="glyphFormat"][value="${format}"]`).checked = true;
         drawCurrent();
